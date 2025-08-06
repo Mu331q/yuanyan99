@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>缘壹喜欢岩胜吗？</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: block;
+      z-index: 0;
+    }
+
+    .question-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .question-text {
+      font-size: 60px;
+      font-weight: bold;
+      color: white;
+      margin-bottom: 80px;
+      animation: colorflash 3s infinite;
+      text-shadow: 0 0 20px white, 0 0 40px yellow, 0 0 60px orange;
+      pointer-events: none;
+    }
+
+    @keyframes colorflash {
+      0% { color: red; }
+      20% { color: orange; }
+      40% { color: yellow; }
+      60% { color: green; }
+      80% { color: cyan; }
+      100% { color: purple; }
+    }
+
+    .btn {
+      font-size: 28px;
+      padding: 15px 50px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      pointer-events: auto;
+      position: absolute;
+      z-index: 3;
+    }
+
+    #likeBtn {
+      background-color: pink;
+      color: black;
+      top: 60%;
+      left: 25%;
+      transform: translate(-50%, -50%) scale(1);
+      transform-origin: center center;
+      z-index: 5;
+    }
+
+    #dislikeBtn {
+      background-color: gray;
+      color: white;
+      top: 60%;
+      left: 75%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+    }
+
+    #finalMessage {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 120px;
+      font-weight: bold;
+      color: white;
+      animation: colorflash 2s infinite;
+      text-shadow: 0 0 30px white, 0 0 60px yellow;
+      z-index: 10;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield"></canvas>
+
+  <div class="question-container">
+    <div class="question-text">缘壹喜欢岩胜吗？</div>
+  </div>
+
+  <!-- 按钮 -->
+  <button id="likeBtn" class="btn">喜欢</button>
+  <button id="dislikeBtn" class="btn">不喜欢</button>
+
+  <!-- 结局 -->
+  <div id="finalMessage">缘严99</div>
+
+  <script>
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let stars = [], meteors = [], hearts = [];
+
+    const likeBtn = document.getElementById('likeBtn');
+    const dislikeBtn = document.getElementById('dislikeBtn');
+    const finalMessage = document.getElementById('finalMessage');
+
+    let likeScale = 1;
+
+    likeBtn.addEventListener('click', () => {
+      likeBtn.style.display = 'none';
+      dislikeBtn.style.display = 'none';
+      document.querySelector('.question-text').style.display = 'none';
+      finalMessage.style.display = 'block';
+    });
+
+    dislikeBtn.addEventListener('click', () => {
+      likeScale *= 1.8; // 指数级放大
+      if (likeScale > 50) likeScale = 50;
+      likeBtn.style.transform = `translate(-50%, -50%) scale(${likeScale})`;
+    });
+
+    // 星空背景动画
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      createStars();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function createStars() {
+      stars = [];
+      for (let i = 0; i < 200; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          radius: Math.random() * 1.5,
+          speed: Math.random() * 0.5 + 0.2
+        });
+      }
+    }
+
+    function drawBackground() {
+      const gradient = ctx.createRadialGradient(
+        canvas.width / 2, canvas.height, canvas.width * 0.1,
+        canvas.width / 2, canvas.height, canvas.width
+      );
+      gradient.addColorStop(0, "#0d1b2a");
+      gradient.addColorStop(1, "#000000");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function drawStars() {
+      ctx.fillStyle = 'white';
+      stars.forEach(star => {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function updateStars() {
+      stars.forEach(star => {
+        star.y += star.speed;
+        if (star.y > canvas.height) {
+          star.x = Math.random() * canvas.width;
+          star.y = 0;
+        }
+      });
+    }
+
+    function createMeteor() {
+      meteors.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height / 2,
+        length: Math.random() * 80 + 50,
+        speed: Math.random() * 8 + 4,
+        opacity: 1
+      });
+    }
+
+    function drawMeteors() {
+      meteors.forEach((meteor, index) => {
+        ctx.strokeStyle = `rgba(255, 255, 255, ${meteor.opacity})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(meteor.x, meteor.y);
+        ctx.lineTo(meteor.x - meteor.length, meteor.y + meteor.length / 2);
+        ctx.stroke();
+
+        meteor.x += meteor.speed;
+        meteor.y += meteor.speed / 2;
+        meteor.opacity -= 0.02;
+
+        if (meteor.opacity <= 0) {
+          meteors.splice(index, 1);
+        }
+      });
+    }
+
+    function createHeart() {
+      hearts.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 15 + 10,
+        dx: (Math.random() - 0.5) * 0.6,
+        dy: (Math.random() - 0.5) * 0.6,
+        opacity: 1,
+        fade: Math.random() * 0.005 + 0.002
+      });
+    }
+
+    function drawHearts() {
+      hearts.forEach((heart, index) => {
+        ctx.save();
+        ctx.translate(heart.x, heart.y);
+        ctx.scale(heart.size / 20, heart.size / 20);
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-10, -10, -15, 5, 0, 15);
+        ctx.bezierCurveTo(15, 5, 10, -10, 0, 0);
+
+        ctx.strokeStyle = `rgba(255, 105, 180, ${heart.opacity})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        heart.x += heart.dx;
+        heart.y += heart.dy;
+        heart.opacity -= heart.fade;
+
+        if (heart.opacity <= 0) {
+          hearts.splice(index, 1);
+        }
+      });
+    }
+
+    function animate() {
+      drawBackground();
+      drawStars();
+      updateStars();
+      drawMeteors();
+      drawHearts();
+      requestAnimationFrame(animate);
+    }
+
+    setInterval(createMeteor, 2000);
+    setInterval(() => {
+      for (let i = 0; i < 3; i++) createHeart();
+    }, 300);
+
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      animate();
+    });
+  </script>
+</body>
+</html>
+
+
+
